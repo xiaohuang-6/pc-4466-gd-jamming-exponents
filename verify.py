@@ -12,8 +12,10 @@ Verifies:
      monotonicity, zero e==0 states, 37/512 Euler-timeout count (10, 17, 10, 0),
      and Rayleigh vs late-time trace slope agreement.
   3. All 37 repaired timeout comparisons (timeouts_repaired.json.gz): 37/37 contact
-     divergence, 14/37 state flips, 37/37 euler max_step_disp > 0.06, 26/37 > 0.10,
-     and dopri5_rk4 max_step_disp < 0.025.
+     divergence, 14/37 diff_state (3 converged-both flips in d=3, 5 long-Euler
+     unresolved, 6 repaired unresolved; 6/37 repaired and 5/37 long-Euler replays
+     did not converge), 37/37 euler max_step_disp > 0.06, 26/37 > 0.10, and
+     dopri5_rk4 max_step_disp < 0.025.
   4. All 21 x 8 step-size convergence cases (audit_subset.json.gz): 20/21
      euler_dt_div1 contact divergence (max unjammed r* rel err 1.1359) vs
      0/21 dopri5_rk4 state flips (median rel err 0.00000, max 0.03551).
@@ -26,14 +28,16 @@ Verifies:
      exact Marchenko-Pastur edge lam_mp_minus = 2 d^2 (1 - sqrt(C/(d N_a)))^2,
      independent recomputation of trace_slope_late from logged traces,
      exact Jacobi spectral audit (959 unjammed spectra, ov_median > 0.999999,
-     923/959 below MP lower edge, 0/959 negative prestressed Hessian modes),
+     923/959 below MP lower edge overall, 789/807 at phat >= 1.15 with 18 N=64
+     exceptions, 100% at N=128, 0/959 negative prestressed Hessian modes),
      and d=3 Steinhardt Q6 crystallinity bounds (0 above 0.20 for N >= 128).
   7. Independent recomputation of all 10 power-law fits (B=2000 bootstrap CIs),
      normalized Delta Z_a/(2d) and Delta Z_all/(2d) windows, sub-window and
      deg>d peeled two-density sensitivity checks, IVW summaries, verified
      arXiv:2007.09418 DOI, finite-size log(N) / IPR scaling, and dimensional
-     progression against summary.json.
-  8. Twelve fail-closed in-memory tamper tests verifying every defect is rejected.
+     progression against summary.json, plus revision-2 audits (MP edge exceptions,
+     full FIRE-vs-logistic phat_J range, and timeout flip convergence split).
+  8. Fifteen fail-closed in-memory tamper tests verifying every defect is rejected.
 """
 
 import copy
@@ -241,15 +245,47 @@ def verify_timeouts(to_obj, summary):
     diff_st = 0
     gt_06 = 0
     gt_10 = 0
+    conv_both_flips = 0
+    eu_unres_flips = 0
+    dp_unres_flips = 0
+    eu_nonconv = 0
+    dp_nonconv = 0
+    both_nonconv = 0
+    by_d_re = {3: {"n": 0, "diff_state": 0, "converged_both_flips": 0, "eu_unresolved_flips": 0,
+                   "dp_unresolved_flips": 0, "eu_nonconv": 0, "dp_nonconv": 0},
+               4: {"n": 0, "diff_state": 0, "converged_both_flips": 0, "eu_unresolved_flips": 0,
+                   "dp_unresolved_flips": 0, "eu_nonconv": 0, "dp_nonconv": 0},
+               5: {"n": 0, "diff_state": 0, "converged_both_flips": 0, "eu_unresolved_flips": 0,
+                   "dp_unresolved_flips": 0, "eu_nonconv": 0, "dp_nonconv": 0}}
     for it in items:
         eu = it["euler_long"]
         dp = it["dopri5"]
         if eu["seed"] != dp["seed"] or eu["d"] != dp["d"] or eu["N"] != dp["N"]:
             raise ValueError("timeout seed mismatch")
+        row_d = by_d_re[eu["d"]]
+        row_d["n"] += 1
+        if not eu["converged"]:
+            eu_nonconv += 1
+            row_d["eu_nonconv"] += 1
+        if not dp["converged"]:
+            dp_nonconv += 1
+            row_d["dp_nonconv"] += 1
+        if (not eu["converged"]) and (not dp["converged"]):
+            both_nonconv += 1
         if eu["contacts_exact"] != dp["contacts_exact"]:
             diff_c += 1
         if eu["state"] != dp["state"]:
             diff_st += 1
+            row_d["diff_state"] += 1
+            if eu["converged"] and dp["converged"]:
+                conv_both_flips += 1
+                row_d["converged_both_flips"] += 1
+            elif not eu["converged"]:
+                eu_unres_flips += 1
+                row_d["eu_unresolved_flips"] += 1
+            elif not dp["converged"]:
+                dp_unres_flips += 1
+                row_d["dp_unresolved_flips"] += 1
         if eu["max_step_disp"] > 0.06:
             gt_06 += 1
         if eu["max_step_disp"] > 0.10:
@@ -259,10 +295,31 @@ def verify_timeouts(to_obj, summary):
     if diff_c != 37 or diff_st != 14 or gt_06 != 37 or gt_10 != 26:
         raise ValueError("timeouts summary mismatch: diff_c={0} diff_st={1} gt06={2} gt10={3}".format(
             diff_c, diff_st, gt_06, gt_10))
+    if (conv_both_flips, eu_unres_flips, dp_unres_flips, eu_nonconv, dp_nonconv, both_nonconv) != (3, 5, 6, 5, 6, 0):
+        raise ValueError("timeout flip split mismatch: conv={0} eu_u={1} dp_u={2} eu_nc={3} dp_nc={4} both_nc={5}".format(
+            conv_both_flips, eu_unres_flips, dp_unres_flips, eu_nonconv, dp_nonconv, both_nonconv))
     ts = summary["timeouts_repaired"]
     if ts["total_diff_contacts"] != diff_c or ts["total_diff_state"] != diff_st:
         raise ValueError("summary timeouts mismatch")
-    return diff_c, diff_st, gt_06, gt_10
+    sb = summary["revision_2_audit"]["timeouts_state_flip_breakdown"]
+    exp_sb = {
+        "total": 37,
+        "total_diff_state": diff_st,
+        "converged_both_flips": conv_both_flips,
+        "unresolved_flips": eu_unres_flips + dp_unres_flips,
+        "eu_unresolved_flips": eu_unres_flips,
+        "dp_unresolved_flips": dp_unres_flips,
+        "eu_nonconv": eu_nonconv,
+        "dp_nonconv": dp_nonconv,
+        "both_nonconv": both_nonconv,
+    }
+    for k, v in exp_sb.items():
+        if sb.get(k) != v:
+            raise ValueError("timeouts_state_flip_breakdown.{0}: {1} != {2}".format(k, sb.get(k), v))
+    for d in (3, 4, 5):
+        if sb["by_d"]["d{0}".format(d)] != by_d_re[d]:
+            raise ValueError("timeouts_state_flip_breakdown.by_d.d{0} mismatch".format(d))
+    return diff_c, diff_st, gt_06, gt_10, conv_both_flips, eu_unres_flips, dp_unres_flips, eu_nonconv, dp_nonconv
 
 
 def verify_audit_subset(aud_obj, summary):
@@ -354,6 +411,8 @@ def verify_gd_and_fits(gd_objs, summary):
     all_dzall_lo, all_dzall_hi = [], []
     all_rep_lo, all_rep_hi = [], []
     all_top4_lo, all_top4_hi = [], []
+    spec_rows = []
+    state_counts_by_dn = {}
     for d, n in GD_SPECS:
         obj = gd_objs[(d, n)]
         reps = obj["replicas"]
@@ -386,6 +445,9 @@ def verify_gd_and_fits(gd_objs, summary):
                         ray_errs.append(abs(r["rayleigh"] / r["lam_mode_match"] - 1.0))
                     if r["contacts_exact"] / (d * max(1, r["active_n"])) < 1.0 and r["lam_mode_match"] < r["lam_mp_minus"]:
                         n_below += 1
+                        spec_rows.append((d, n, round(r["phat"], 4), True))
+                    else:
+                        spec_rows.append((d, n, round(r["phat"], 4), False))
                     if r["n_neg_H"] > 0:
                         n_neg_h += 1
                 if r["trace_slope_late"] > 0.0 and r["rayleigh"] > 0.0:
@@ -398,6 +460,7 @@ def verify_gd_and_fits(gd_objs, summary):
         by_ph = {}
         for r in reps:
             by_ph.setdefault(round(r["phat"], 4), []).append(r)
+        state_counts_by_dn["d{0}_N{1}".format(d, n)] = by_ph
         pure_phs = sorted(ph for ph, rs in by_ph.items() if all(r["state"] == "unjammed" and r["rayleigh"] > 0 for r in rs))
         crit_phs = [ph for ph in pure_phs if ph >= PH_CUT[d]]
         pts_dza = [([2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in by_ph[ph]],
@@ -512,6 +575,91 @@ def verify_gd_and_fits(gd_objs, summary):
     if tot != 2166 or n_jac != 959 or n_below != 923 or n_neg_h != 0 or n_slp != 1175:
         raise ValueError("spectral counts mismatch: tot={0} jac={1} below={2} negH={3} slp={4}".format(
             tot, n_jac, n_below, n_neg_h, n_slp))
+
+    # Verify revision-2 audits: MP edge exceptions & FIRE-vs-logistic phat_J range
+    r2 = summary["revision_2_audit"]
+    ma = r2["mp_below_edge_audit"]
+
+    def mp_block(rows):
+        nb = sum(1 for x in rows if x[3])
+        return {"n_below": nb, "n_total": len(rows), "n_exceptions": len(rows) - nb}
+
+    ge115 = [x for x in spec_rows if x[2] >= 1.15 - 1e-12]
+    exc115 = [x for x in ge115 if not x[3]]
+    d3_ge110 = [x for x in spec_rows if x[0] == 3 and x[2] >= 1.10 - 1e-12]
+    d3_110_n64 = [x for x in spec_rows if x[0] == 3 and x[1] == 64 and abs(x[2] - 1.10) < 1e-6]
+    d3_n128_ge110 = [x for x in spec_rows if x[0] == 3 and x[1] == 128 and x[2] >= 1.10 - 1e-12]
+    d3_n128_ge115 = [x for x in spec_rows if x[0] == 3 and x[1] == 128 and x[2] >= 1.15 - 1e-12]
+    d4_n128_ge115 = [x for x in spec_rows if x[0] == 4 and x[1] == 128 and x[2] >= 1.15 - 1e-12]
+    if ma["overall"] != mp_block(spec_rows):
+        raise ValueError("mp_below_edge_audit.overall mismatch")
+    if ma["phat_ge_115_all"] != mp_block(ge115):
+        raise ValueError("mp_below_edge_audit.phat_ge_115_all mismatch")
+    exc_by_dn = {}
+    exc_by_dnp = {}
+    for d0, n0, ph0, _ in exc115:
+        kd = "d{0}_N{1}".format(d0, n0)
+        exc_by_dn[kd] = exc_by_dn.get(kd, 0) + 1
+        kdp = "d{0}_N{1}_phat{2:.3f}".format(d0, n0, ph0)
+        exc_by_dnp[kdp] = exc_by_dnp.get(kdp, 0) + 1
+    if ma["phat_ge_115_exceptions_by_dn"] != exc_by_dn:
+        raise ValueError("mp_below_edge_audit.phat_ge_115_exceptions_by_dn mismatch")
+    if ma["phat_ge_115_exceptions_by_dnp"] != exc_by_dnp:
+        raise ValueError("mp_below_edge_audit.phat_ge_115_exceptions_by_dnp mismatch")
+    assert_close(ma["phat_ge_115_max_exception_phat"], max(x[2] for x in exc115), 1e-9, "mp max exc phat")
+    for d0, n0 in ((3, 64), (3, 128), (4, 64), (4, 128)):
+        kd = "d{0}_N{1}".format(d0, n0)
+        if ma["phat_ge_115_by_dn"][kd] != mp_block([x for x in ge115 if x[0] == d0 and x[1] == n0]):
+            raise ValueError("mp_below_edge_audit.phat_ge_115_by_dn.{0} mismatch".format(kd))
+    if ma["d3_phat_110_N64"] != mp_block(d3_110_n64):
+        raise ValueError("mp_below_edge_audit.d3_phat_110_N64 mismatch")
+    if ma["d3_phat_ge_110_all"] != mp_block(d3_ge110):
+        raise ValueError("mp_below_edge_audit.d3_phat_ge_110_all mismatch")
+    if ma["d3_N128_phat_ge_110"] != mp_block(d3_n128_ge110):
+        raise ValueError("mp_below_edge_audit.d3_N128_phat_ge_110 mismatch")
+    if ma["d3_N128_phat_ge_115"] != mp_block(d3_n128_ge115):
+        raise ValueError("mp_below_edge_audit.d3_N128_phat_ge_115 mismatch")
+    if ma["d4_N128_phat_ge_115"] != mp_block(d4_n128_ge115):
+        raise ValueError("mp_below_edge_audit.d4_N128_phat_ge_115 mismatch")
+
+    fl = r2["fire_vs_logistic_phat_J"]
+    abs_diffs, abs_diffs_d34 = [], []
+    for k in sorted(summary["fire_phij"]):
+        fmean = summary["fire_phij"][k]["phat_J_mean"]
+        glog = summary["gd_phij_logistic"][k]
+        diff = fmean - glog["phat_50"]
+        ad = abs(diff)
+        abs_diffs.append(ad)
+        if k.startswith(("d3_", "d4_")):
+            abs_diffs_d34.append(ad)
+        got = fl["paired"][k]
+        assert_close(got["fire_phat_J_mean"], fmean, 1e-9, "fl fire " + k)
+        assert_close(got["logistic_phat_50"], glog["phat_50"], 1e-9, "fl log " + k)
+        assert_close(got["logistic_width"], glog["width"], 1e-9, "fl width " + k)
+        assert_close(got["diff_fire_minus_logistic"], diff, 1e-9, "fl diff " + k)
+        assert_close(got["abs_diff"], ad, 1e-9, "fl abs_diff " + k)
+    assert_close(fl["abs_diff_range_all9"][0], min(abs_diffs), 1e-9, "fl range all9 lo")
+    assert_close(fl["abs_diff_range_all9"][1], max(abs_diffs), 1e-9, "fl range all9 hi")
+    assert_close(fl["abs_diff_range_d3_d4"][0], min(abs_diffs_d34), 1e-9, "fl range d34 lo")
+    assert_close(fl["abs_diff_range_d3_d4"][1], max(abs_diffs_d34), 1e-9, "fl range d34 hi")
+    for k, start_ph in (("d5_N256", 1.860), ("d6_N256", 1.990)):
+        by_ph = state_counts_by_dn[k]
+        phs = sorted(ph for ph in by_ph if ph >= start_ph - 1e-6)
+        exp_counts = {}
+        for ph in phs:
+            rs = by_ph[ph]
+            exp_counts["{0:.3f}".format(ph)] = {
+                "unjammed": sum(1 for r in rs if r["state"] == "unjammed"),
+                "jammed_rigid": sum(1 for r in rs if r["state"] == "jammed_rigid"),
+                "unresolved": sum(1 for r in rs if r["state"] == "unresolved"),
+                "total": len(rs),
+            }
+        got_nj = fl["unresolved_near_jamming"][k]
+        if got_nj["counts_by_phat"] != exp_counts:
+            raise ValueError("unresolved_near_jamming counts mismatch " + k)
+        spacings = sorted({round(b - a, 4) for a, b in zip(phs[:-1], phs[1:])})
+        if len(spacings) != 1 or abs(got_nj["grid_spacing_near_jamming"] - spacings[0]) > 1e-9:
+            raise ValueError("unresolved_near_jamming spacing mismatch " + k)
     sa = summary["spectral_audit"]
     assert_close(sa["ov_median"], st.median(ovs), 1e-10, "ov_median")
     if sa["ov_median"] <= 0.999999:
@@ -624,6 +772,24 @@ def run_tamper_tests(manifest, shards, to_obj, aud_obj, fire_obj, gd_objs, summa
         verify_gd_and_fits(gd_objs, s)
     rejected.append(expect_reject("arXiv_2007_09418_bad_doi", t12_bad_doi))
 
+    def t13_mp_ge115_count():
+        s = copy.deepcopy(summary)
+        s["revision_2_audit"]["mp_below_edge_audit"]["phat_ge_115_all"]["n_below"] += 1
+        verify_gd_and_fits(gd_objs, s)
+    rejected.append(expect_reject("mp_ge115_below_count_tamper", t13_mp_ge115_count))
+
+    def t14_fire_log_diff():
+        s = copy.deepcopy(summary)
+        s["revision_2_audit"]["fire_vs_logistic_phat_J"]["paired"]["d6_N256"]["abs_diff"] -= 0.01
+        verify_gd_and_fits(gd_objs, s)
+    rejected.append(expect_reject("fire_logistic_max_diff_tamper", t14_fire_log_diff))
+
+    def t15_timeout_split():
+        s = copy.deepcopy(summary)
+        s["revision_2_audit"]["timeouts_state_flip_breakdown"]["converged_both_flips"] = 14
+        verify_timeouts(to_obj, s)
+    rejected.append(expect_reject("timeout_flip_split_tamper", t15_timeout_split))
+
     return rejected
 
 
@@ -640,7 +806,7 @@ def main():
     gd_objs = {(d, n): load_gz_json("gd_d{0}_n{1}.json.gz".format(d, n)) for d, n in GD_SPECS}
 
     tot_nonconv = verify_archived(shards, summary)
-    diff_c, diff_st, gt_06, gt_10 = verify_timeouts(to_obj, summary)
+    diff_c, diff_st, gt_06, gt_10, cb_flips, eu_u, dp_u, eu_nc, dp_nc = verify_timeouts(to_obj, summary)
     n_aud = verify_audit_subset(aud_obj, summary)
     n_fire, n_fire_rig, n_fire_nu = verify_fire(fire_obj, summary)
     tot_gd, n_jac, n_below, n_neg_h, n_slp = verify_gd_and_fits(gd_objs, summary)
@@ -650,8 +816,8 @@ def main():
     print("manifest: {0} files, gz_bytes={1}, raw_bytes={2}, fam11_solve_sha256={3}".format(
         manifest["n_files"], manifest["total_gz_bytes"], manifest["total_raw_bytes"], FAM11_SOLVE_SHA256))
     print("archived_audit: 512 replicas, nonconv={0}/512 (d3=10, d4=17, d5=10, d6=0), nonmono=0, e_zero=0".format(tot_nonconv))
-    print("timeouts_repaired: 37 items, diff_contacts={0}/37, diff_state={1}/37, eu_disp_gt_0.06={2}/37, eu_disp_gt_0.10={3}/37".format(
-        diff_c, diff_st, gt_06, gt_10))
+    print("timeouts_repaired: 37 items, diff_contacts={0}/37, diff_state={1}/37 (conv_both_flips={4}, eu_unres={5}, dp_unres={6}; nonconv: eu={7}/37, dp={8}/37), eu_disp_gt_0.06={2}/37, eu_disp_gt_0.10={3}/37".format(
+        diff_c, diff_st, gt_06, gt_10, cb_flips, eu_u, dp_u, eu_nc, dp_nc))
     print("audit_subset: {0} cases x 8 integrators, euler_dt_div1 diff_c=20/21 max_r_err={1:.5f}, dopri5_rk4 diff_st=0/21 med_r_err={2:.5f} max_r_err={3:.5f}".format(
         n_aud,
         summary["audit_subset"]["tags"]["euler_dt_div1"]["max_unj_r_rel_err"],
@@ -668,6 +834,20 @@ def main():
         summary["spectral_audit"]["slp_ray_median_err"],
         n_below,
         n_neg_h))
+    r2 = summary["revision_2_audit"]
+    ma = r2["mp_below_edge_audit"]
+    print("mp_below_edge_audit: phat>=1.15={0}/{1} (exc={2}: d3_N64={3}, d4_N64={4}, max_phat={5:.3f}); d3_N64@1.10={6}/{7}; N128: d3@>=1.10={8}/{9}, d4@>=1.15={10}/{11}".format(
+        ma["phat_ge_115_all"]["n_below"], ma["phat_ge_115_all"]["n_total"], ma["phat_ge_115_all"]["n_exceptions"],
+        ma["phat_ge_115_exceptions_by_dn"]["d3_N64"], ma["phat_ge_115_exceptions_by_dn"]["d4_N64"],
+        ma["phat_ge_115_max_exception_phat"],
+        ma["d3_phat_110_N64"]["n_below"], ma["d3_phat_110_N64"]["n_total"],
+        ma["d3_N128_phat_ge_110"]["n_below"], ma["d3_N128_phat_ge_110"]["n_total"],
+        ma["d4_N128_phat_ge_115"]["n_below"], ma["d4_N128_phat_ge_115"]["n_total"]))
+    fl = r2["fire_vs_logistic_phat_J"]
+    print("fire_vs_logistic_phat_J: all9_abs_diff=[{0:.5f}, {1:.5f}] (d3..4=[{2:.5f}, {3:.5f}], d5_N128={4:.4f}, d5_N256={5:.4f}, d6_N256={6:.4f})".format(
+        fl["abs_diff_range_all9"][0], fl["abs_diff_range_all9"][1],
+        fl["abs_diff_range_d3_d4"][0], fl["abs_diff_range_d3_d4"][1],
+        fl["paired"]["d5_N128"]["abs_diff"], fl["paired"]["d5_N256"]["abs_diff"], fl["paired"]["d6_N256"]["abs_diff"]))
     print("alpha_dZa_crit (pre-asymptotic effective exponent, B=2000 bootstrap; deg>=1, no <d rattler removal):")
     for d, n in GD_SPECS:
         k = "d{0}_N{1}".format(d, n)

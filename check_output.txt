@@ -1,11 +1,13 @@
 PC-4466 VERIFICATION REPORT
 manifest: 20 files, gz_bytes=8359277, raw_bytes=22817457, fam11_solve_sha256=e3d31828b8fff9238f5150febd5f29c07e785266803416ffdc8cb4bb9fab2346
 archived_audit: 512 replicas, nonconv=37/512 (d3=10, d4=17, d5=10, d6=0), nonmono=0, e_zero=0
-timeouts_repaired: 37 items, diff_contacts=37/37, diff_state=14/37, eu_disp_gt_0.06=37/37, eu_disp_gt_0.10=26/37
+timeouts_repaired: 37 items, diff_contacts=37/37, diff_state=14/37 (conv_both_flips=3, eu_unres=5, dp_unres=6; nonconv: eu=5/37, dp=6/37), eu_disp_gt_0.06=37/37, eu_disp_gt_0.10=26/37
 audit_subset: 21 cases x 8 integrators, euler_dt_div1 diff_c=20/21 max_r_err=1.13588, dopri5_rk4 diff_st=0/21 med_r_err=0.00000 max_r_err=0.03551
 fire_phij: 224/224 found & converged, 222/224 strictly rigid (delta_Nc >= 0), 2 d=5 inertial nudge-unjammed (e < 1e-20)
 gd_production: 2166 replicas across 10 (d, N) sets (d=3..6, N=64..512)
 spectral_audit: n_jacobi=959, ov_median=0.9999999942, ray_match_med_err=1.067e-08, slp_checked=1175, slp_ray_med_err=0.000506, below_MP=923/959, neg_H=0/959
+mp_below_edge_audit: phat>=1.15=789/807 (exc=18: d3_N64=15, d4_N64=3, max_phat=1.635); d3_N64@1.10=26/32; N128: d3@>=1.10=249/249, d4@>=1.15=114/114
+fire_vs_logistic_phat_J: all9_abs_diff=[0.00016, 0.02996] (d3..4=[0.00016, 0.00723], d5_N128=0.0020, d5_N256=0.0138, d6_N256=0.0300)
 alpha_dZa_crit (pre-asymptotic effective exponent, B=2000 bootstrap; deg>=1, no <d rattler removal):
   d3_N64 : alpha=2.7021 [2.5353, 2.8576] R2=0.9889 dZa/(2d)=[0.1252,0.3772] | beta_fire=1.8104 [1.6681, 1.9605] R2=0.9984
   d3_N128: alpha=2.6568 [2.5579, 2.7481] R2=0.9945 dZa/(2d)=[0.0974,0.3796] | beta_fire=1.7798 [1.6782, 1.8875] R2=0.9957
@@ -23,5 +25,5 @@ nr_peeled_2pt_check (deg>d): d3_N512:nr=2.223/a=2.611[0.0672,0.0974], d4_N256:nr
 crystallinity_d3: N64 Q6_max=0.3272 (n>0.20: 8), N128 Q6_max=0.1479 (n>0.20: 0), N256 Q6_max=0.0892 (n>0.20: 0), N512 Q6_max=0.0651 (n>0.20: 0)
 fss_d3: phat=0.900 logN_slope=+0.0474 R2=0.9965 eta=0.276; phat=1.560 eta=0.917 R2=0.9993; phat=1.615 eta=1.012
 dim_prog_phat090_N256: d=3:r/d2=0.21898, d=4:r/d2=0.26143, d=5:r/d2=0.27385, d=6:r/d2=0.31507
-tamper_tests: 12/12 rejected (manifest_gz_bitflip, manifest_raw_sha_mismatch, gd_nan_grad_rms, gd_tau_E_ray_mismatch, gd_lam_mp_minus_mismatch, archived_nonconv_count_tamper, timeout_contact_diff_tamper, fire_negative_delta_Nc, summary_alpha_dZa_crit_tamper, dZa_over_2d_window_tamper, ivw_alpha_tamper, arXiv_2007_09418_bad_doi)
+tamper_tests: 15/15 rejected (manifest_gz_bitflip, manifest_raw_sha_mismatch, gd_nan_grad_rms, gd_tau_E_ray_mismatch, gd_lam_mp_minus_mismatch, archived_nonconv_count_tamper, timeout_contact_diff_tamper, fire_negative_delta_Nc, summary_alpha_dZa_crit_tamper, dZa_over_2d_window_tamper, ivw_alpha_tamper, arXiv_2007_09418_bad_doi, mp_ge115_below_count_tamper, fire_logistic_max_diff_tamper, timeout_flip_split_tamper)
 VERDICT: PASS
