@@ -3227,6 +3227,14 @@
         "r2": 0.9945126340361333,
         "se_boot": 0.048000109670610795
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.2946514851031745,
+        "n_dens": 3
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.9750870303973858,
+        "n_dens": 4
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.733186598557925,
@@ -3272,6 +3280,23 @@
         1.615,
         1.635
       ],
+      "dZa_over_2d_replica_range": [
+        0.06510416666666667,
+        0.4234972677595628
+      ],
+      "dZa_over_2d_window": [
+        0.09740347397981503,
+        0.37964544692393515
+      ],
+      "dZa_top4_over_2d_window": [
+        0.09740347397981503,
+        0.1961944945683873
+      ],
+      "dZall_over_2d_window": [
+        0.10123697916666667,
+        0.39203559027777773
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 1.5014121699495255,
         "intercept": -1.9178958540997895,
@@ -3388,6 +3413,14 @@
         "r2": 0.9989867640939297,
         "se_boot": 0.045746133611316527
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.4210198935884684,
+        "n_dens": 4
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.7283866945711517,
+        "n_dens": 3
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.493221811695098,
@@ -3433,6 +3466,23 @@
         1.615,
         1.635
       ],
+      "dZa_over_2d_replica_range": [
+        0.07712418300653597,
+        0.43478260869565216
+      ],
+      "dZa_over_2d_window": [
+        0.11128388296388413,
+        0.3957179364439054
+      ],
+      "dZa_top4_over_2d_window": [
+        0.11128388296388413,
+        0.20631832533903538
+      ],
+      "dZall_over_2d_window": [
+        0.11539713541666667,
+        0.406494140625
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 1.9304187134640431,
         "intercept": -2.3524710617118383,
@@ -3549,6 +3599,14 @@
         "r2": 0.9984847952082423,
         "se_boot": 0.037082120366836425
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.396942523399893,
+        "n_dens": 4
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.733205006036346,
+        "n_dens": 4
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.4983520539325474,
@@ -3595,6 +3653,34 @@
         1.635,
         1.65
       ],
+      "dZa_over_2d_replica_range": [
+        0.05936073059360725,
+        0.4132013201320132
+      ],
+      "dZa_over_2d_window": [
+        0.07273537787899546,
+        0.3919407622784279
+      ],
+      "dZa_top4_over_2d_window": [
+        0.07273537787899546,
+        0.16481726445936581
+      ],
+      "dZall_over_2d_window": [
+        0.07530381944444445,
+        0.4022352430555556
+      ],
+      "dZnr_two_point_check": {
+        "alpha_dZa_same_phats": 2.610577548361466,
+        "alpha_dZnr": 2.2230886420680602,
+        "dZnr_over_2d_window": [
+          0.06719186249479321,
+          0.0974136646335365
+        ],
+        "phats": [
+          1.635,
+          1.65
+        ]
+      },
       "free_phatJ_fit": {
         "beta": 1.683102390055434,
         "intercept": -2.138830595037275,
@@ -3723,6 +3809,14 @@
         "r2": 0.9888868526859048,
         "se_boot": 0.08139744111787832
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.96614127644905,
+        "n_dens": 4
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 4.304980803661046,
+        "n_dens": 2
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.221235620723165,
@@ -3767,6 +3861,23 @@
         1.59,
         1.615
       ],
+      "dZa_over_2d_replica_range": [
+        0.057291666666666664,
+        0.42473118279569894
+      ],
+      "dZa_over_2d_window": [
+        0.12520209080266384,
+        0.37724321023212154
+      ],
+      "dZa_top4_over_2d_window": [
+        0.12520209080266384,
+        0.2496489775345622
+      ],
+      "dZall_over_2d_window": [
+        0.13118489583333334,
+        0.3883463541666667
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 1.8673771595457542,
         "intercept": -2.541118066502283,
@@ -3882,6 +3993,14 @@
         "r2": 0.9987640119333382,
         "se_boot": 0.08350047255735758
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.374530785586523,
+        "n_dens": 2
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.6768576111616005,
+        "n_dens": 2
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.4697648188748595,
@@ -3924,6 +4043,23 @@
         1.66,
         1.7
       ],
+      "dZa_over_2d_replica_range": [
+        0.068359375,
+        0.375
+      ],
+      "dZa_over_2d_window": [
+        0.10711429625984252,
+        0.31947620927266906
+      ],
+      "dZa_top4_over_2d_window": [
+        0.10711429625984252,
+        0.31947620927266906
+      ],
+      "dZall_over_2d_window": [
+        0.1075439453125,
+        0.3226318359375
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 2.963449520570625,
         "intercept": -3.5771717563598786,
@@ -4004,6 +4140,14 @@
         "r2": 0.9999618469104825,
         "se_boot": 0.04569063488818555
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.6869520493552868,
+        "n_dens": 2
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.611462253292945,
+        "n_dens": 3
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.4519722750257587,
@@ -4047,6 +4191,34 @@
         1.7,
         1.73
       ],
+      "dZa_over_2d_replica_range": [
+        0.0576171875,
+        0.3598039215686275
+      ],
+      "dZa_over_2d_window": [
+        0.07804681117238561,
+        0.3160019096016031
+      ],
+      "dZa_top4_over_2d_window": [
+        0.07804681117238561,
+        0.22131194997684112
+      ],
+      "dZall_over_2d_window": [
+        0.07893880208333333,
+        0.3177897135416667
+      ],
+      "dZnr_two_point_check": {
+        "alpha_dZa_same_phats": 2.5974561791898028,
+        "alpha_dZnr": 2.3382727688737983,
+        "dZnr_over_2d_window": [
+          0.07520700167270322,
+          0.11501265188817515
+        ],
+        "phats": [
+          1.7,
+          1.73
+        ]
+      },
       "free_phatJ_fit": {
         "beta": 2.136534818665606,
         "intercept": -2.8845754887547965,
@@ -4139,6 +4311,14 @@
         "r2": 0.9966018141158002,
         "se_boot": 0.10130928561212857
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.4216083542963496,
+        "n_dens": 2
+      },
+      "alpha_dZa_lt_020": {
+        "exponent": 2.27945110146747,
+        "n_dens": 2
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.46667988001738,
@@ -4181,6 +4361,23 @@
         1.66,
         1.7
       ],
+      "dZa_over_2d_replica_range": [
+        0.08984375,
+        0.44758064516129037
+      ],
+      "dZa_over_2d_window": [
+        0.13671875,
+        0.3323608544280167
+      ],
+      "dZa_top4_over_2d_window": [
+        0.13671875,
+        0.3323608544280167
+      ],
+      "dZall_over_2d_window": [
+        0.13671875,
+        0.33349609375
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 2.45322422324074,
         "intercept": -3.03529630133186,
@@ -4261,6 +4458,11 @@
         "r2": 0.9987829247791141,
         "se_boot": 0.12315795524449878
       },
+      "alpha_dZa_ge_020": {
+        "exponent": 2.5130542004093352,
+        "n_dens": 2
+      },
+      "alpha_dZa_lt_020": null,
       "alpha_dZa_top4": {
         "ci95": [
           2.4412083142658725,
@@ -4302,6 +4504,23 @@
         1.72,
         1.79
       ],
+      "dZa_over_2d_replica_range": [
+        0.109375,
+        0.3265625
+      ],
+      "dZa_over_2d_window": [
+        0.1392578125,
+        0.2833569265755843
+      ],
+      "dZa_top4_over_2d_window": [
+        0.1392578125,
+        0.2833569265755843
+      ],
+      "dZall_over_2d_window": [
+        0.1392578125,
+        0.284765625
+      ],
+      "dZnr_two_point_check": null,
       "free_phatJ_fit": {
         "beta": 1.6673327860742448,
         "intercept": -2.663549879492557,
@@ -4370,6 +4589,11 @@
         "r2": 0.9992069567935687,
         "se_boot": 0.04588377044849919
       },
+      "alpha_dZa_ge_020": null,
+      "alpha_dZa_lt_020": {
+        "exponent": 2.733306881613319,
+        "n_dens": 3
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.569584172527402,
@@ -4412,6 +4636,34 @@
         1.79,
         1.83
       ],
+      "dZa_over_2d_replica_range": [
+        0.06953125,
+        0.3078125
+      ],
+      "dZa_over_2d_window": [
+        0.09085383858267718,
+        0.27085100885826774
+      ],
+      "dZa_top4_over_2d_window": [
+        0.09085383858267718,
+        0.27085100885826774
+      ],
+      "dZall_over_2d_window": [
+        0.0915625,
+        0.27171875
+      ],
+      "dZnr_two_point_check": {
+        "alpha_dZa_same_phats": 2.8420350049926344,
+        "alpha_dZnr": 2.5557749254669773,
+        "dZnr_over_2d_window": [
+          0.0900471566280651,
+          0.12890408248700996
+        ],
+        "phats": [
+          1.79,
+          1.83
+        ]
+      },
       "free_phatJ_fit": {
         "beta": 1.914437902671339,
         "intercept": -2.789808093216681,
@@ -4492,6 +4744,11 @@
         "r2": 0.9970807335775072,
         "se_boot": 0.059538676760621176
       },
+      "alpha_dZa_ge_020": null,
+      "alpha_dZa_lt_020": {
+        "exponent": 2.619396112078819,
+        "n_dens": 3
+      },
       "alpha_dZa_top4": {
         "ci95": [
           2.4842259081122346,
@@ -4534,6 +4791,34 @@
         1.9,
         1.95
       ],
+      "dZa_over_2d_replica_range": [
+        0.0803921568627451,
+        0.314453125
+      ],
+      "dZa_over_2d_window": [
+        0.09784517973856209,
+        0.28579154752178654
+      ],
+      "dZa_top4_over_2d_window": [
+        0.09784517973856209,
+        0.28579154752178654
+      ],
+      "dZall_over_2d_window": [
+        0.09814453125,
+        0.2860243055555555
+      ],
+      "dZnr_two_point_check": {
+        "alpha_dZa_same_phats": 2.29687959446409,
+        "alpha_dZnr": 2.1977201706187577,
+        "dZnr_over_2d_window": [
+          0.09834055131202563,
+          0.1480737818860613
+        ],
+        "phats": [
+          1.9,
+          1.95
+        ]
+      },
       "free_phatJ_fit": {
         "beta": 2.26201731447241,
         "intercept": -3.038108290771821,
@@ -4589,6 +4874,94 @@
       ],
       "q6_filtered_alpha_crit": null
     }
+  },
+  "preasymptotic_revision_audit": {
+    "active_n_definition": "deg >= 1 (does not iteratively remove particles with fewer than d contacts as in arXiv:2007.09418 Sec. II)",
+    "arXiv_2007_09418_doi": "10.1007/s10955-021-02710-8",
+    "ivw_summaries": {
+      "alpha_dZa_all": {
+        "all10": {
+          "Q": 22.716249241626862,
+          "alpha": 2.5779675276517056,
+          "df": 9,
+          "p": 0.00686602729527197,
+          "se": 0.009003659574301158
+        },
+        "largestN_per_d": {
+          "Q": 2.73990809548424,
+          "alpha": 2.5553552039582113,
+          "df": 3,
+          "p": 0.43348787830681546,
+          "se": 0.011667044086580083
+        }
+      },
+      "alpha_dZa_crit": {
+        "all10": {
+          "Q": 5.1281641089358,
+          "alpha": 2.6199862723636618,
+          "df": 9,
+          "p": 0.8229957598291717,
+          "se": 0.0173215897767183
+        },
+        "largestN_per_d": {
+          "Q": 1.6018278878959253,
+          "alpha": 2.6141576400431776,
+          "df": 3,
+          "p": 0.658975429431109,
+          "se": 0.022568558247615784
+        }
+      },
+      "alpha_dZa_top4": {
+        "all10": {
+          "Q": 9.730723226294549,
+          "alpha": 2.6527393701952673,
+          "df": 9,
+          "p": 0.3727213633766948,
+          "se": 0.025608525304177933
+        },
+        "largestN_per_d": {
+          "Q": 1.4687573289910312,
+          "alpha": 2.6373399415730545,
+          "df": 3,
+          "p": 0.6894996645626428,
+          "se": 0.031190003129285625
+        }
+      },
+      "alpha_dZall_crit": {
+        "all10": {
+          "Q": 4.097739291360912,
+          "alpha": 2.633048836764563,
+          "df": 9,
+          "p": 0.9048624949326584,
+          "se": 0.01844487657422574
+        },
+        "largestN_per_d": {
+          "Q": 1.0643015250033914,
+          "alpha": 2.6292267894299837,
+          "df": 3,
+          "p": 0.7856980637705344,
+          "se": 0.02469217108772642
+        }
+      }
+    },
+    "literature_comparison_arXiv_2007_09418": "In arXiv:2007.09418 (Sec. III & Fig. 1, where beta denotes our alpha), the mean-field Mari-Kurchan model gives ~2.6 for Delta z/(2d) >= 4e-2, ~3.0 up to ~3e-2, crossing over to ~3.3 below ~1e-2; finite-d (d=3,4,8) gives ~3.3 at small Delta z (~2.8 in d=2). In finite d, tau(N) ~ log N at any density below jamming (Sec. IV), so no critical exponent characterizes tau in the thermodynamic limit. Agreement of alpha ~ 2.62 across d=3..6 at N <= 512 and Delta Z_a/(2d) in [0.0727, 0.3957] is a pre-asymptotic effective exponent and is not evidence for the d -> inf critical exponent.",
+    "nr_n_peeling_definition": "iterative removal of particles with deg <= d (leaving strictly > d contacts)",
+    "overall_dZa_over_2d_replica_range": [
+      0.057291666666666664,
+      0.44758064516129037
+    ],
+    "overall_dZa_over_2d_window": [
+      0.07273537787899546,
+      0.3957179364439054
+    ],
+    "overall_dZa_top4_over_2d_window": [
+      0.07273537787899546,
+      0.3323608544280167
+    ],
+    "overall_dZall_over_2d_window": [
+      0.07530381944444445,
+      0.406494140625
+    ]
   },
   "problem": "PC-4466",
   "shared_fam11_solve_cpp_sha256": "e3d31828b8fff9238f5150febd5f29c07e785266803416ffdc8cb4bb9fab2346",

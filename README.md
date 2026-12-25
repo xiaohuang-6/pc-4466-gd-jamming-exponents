@@ -1,4 +1,4 @@
-# PC-4466: Forensic Euler-Divergence Audit, Exact `DOPRI5+RK4` Repair, Marchenko–Pastur Slow-Mode Spectrum, and Finite-Dimensional Relaxation Scaling (`d = 3..6`)
+# PC-4466: Forensic Euler-Divergence Audit, Exact `DOPRI5+RK4` Repair, Marchenko–Pastur Slow-Mode Spectrum, and Pre-Asymptotic Finite-Dimensional Relaxation Scaling (`d = 3..6`)
 
 Self-contained, machine-verified **partial result** for Physics Commons problem **PC-4466** (*Dynamical critical exponents of gradient-descent relaxation approaching jamming from below in infinite dimensions*), building on accepted analytical partial result [`#3832`](https://github.com/OpenRSI-Foundation/physics-commons/issues/3832) (Yu & Qian 2026) and Manacorda & Zamponi (*J. Phys. A* **55**, 334001, 2022, `arXiv:2201.01161`).
 
@@ -16,13 +16,16 @@ Self-contained, machine-verified **partial result** for Physics Commons problem 
    - Rayleigh-quotient to eigenvalue match: **`1.067e-8`** median relative error; late-time trace slope vs Rayleigh (`1,175` trajectories): **`0.000506`** median relative error; **`0/959`** negative modes in the full prestressed Hessian $H$.
    - **`923/959` (`96.2%`)** — and **`100%`** for $\widehat{\varphi} \ge 1.15$ — lie strictly below $\lambda_{\mathrm{MP}}^-(D) = 2d^2(1 - \sqrt{c})^2$, with $\lambda_*/\lambda_{\mathrm{MP}}^-$ falling monotonically from `0.817 -> 0.299` (`d=3, N=128`) and `0.712 -> 0.300` (`d=4, N=128`).
 
-3. **Universal Effective Relaxation Scaling $\tau_E \sim (\Delta Z_a)^{-\alpha}$ Across `d = 3..6` (`2,166` Trajectories, `B = 2000` Bootstrap):**
-   - Inverse-variance weighted mean across all `10` `(d, N)` datasets: **$\alpha = 2.6200 \pm 0.0173$** (`Q = 5.13, df = 9, p = 0.823`); largest $N$ per dimension (`d3_N512, d4_N256, d5_N256, d6_N256`): **$\alpha = 2.6142 \pm 0.0226$** (`Q = 1.60, df = 3, p = 0.659`), cleanly steeper than the empirical FIRE $\Delta Z^{-2}$ scaling of Interiano-Alberto, Morse, & Hoy (`arXiv:2312.13466`).
+3. **Pre-Asymptotic Effective Relaxation Scaling $\tau_E \sim (\Delta Z_a)^{-\alpha}$ Across `d = 3..6` (`2,166` Trajectories, `B = 2000` Bootstrap, $\Delta Z_a/(2d) \in [0.0727, 0.3957]$):**
+   - Across all `10` `(d, N)` datasets, fitted density averages cover the normalized window **$\Delta Z_a / (2d) \in [0.0727, 0.3957]$** (`~0.07–0.40`; largest `N` per dimension: `d3_N512` `[0.0727, 0.3919]`, `d4_N256` `[0.0780, 0.3160]`, `d5_N256` `[0.0909, 0.2709]`, `d6_N256` `[0.0978, 0.2858]`; $\Delta Z_{\mathrm{all}}/(2d) \in [0.0753, 0.4065]$), yielding a **pre-asymptotic effective exponent** (inverse-variance weighted mean) **$\alpha = 2.6200 \pm 0.0173$** (`Q = 5.13, df = 9, p = 0.823`; largest $N$ per dimension: **$\alpha = 2.6142 \pm 0.0226$**, `Q = 1.60, df = 3, p = 0.659`; densest 4 points per dataset `top4`: `2.6527 ± 0.0256`).
+   - **Definition caveat (rattlers):** Our $\Delta Z_a = 2d - 2C/N_a$ keeps all particles with at least one contact (`deg >= 1`) and does **not** iteratively remove particles with fewer than $d$ contacts (rattlers) as Nishikawa, Ikeda, & Berthier (*J. Stat. Phys.* **182**, 37, 2021, `arXiv:2007.09418`, DOI `10.1007/s10955-021-02710-8`) Sec. II do. On the densest two-density pairs where our stored `deg > d`-peeled core (`nr_n`) is non-empty for all replicas (`d3_N512`, `d4_N256`, `d5_N256`, `d6_N256`), $\Delta Z_{\mathrm{nr}}/(2d) \in [0.0672, 0.1481]$ gives 2-point slopes `2.20–2.56` vs `2.30–2.84` for $\Delta Z_a$.
+   - **Comparison with `arXiv:2007.09418` (Sec. III & Fig. 1; their $\beta$ is our $\alpha$) — NOT the scaling approaching jamming or evidence for `d -> inf`:** In `arXiv:2007.09418`, the mean-field Mari–Kurchan (MK) model yields $\approx 2.6$ for $\Delta z / (2d) \gtrsim 4\times 10^{-2}$ (encompassing our entire `[0.0727, 0.3957]` window), $\approx 3.0$ when fitted up to $\approx 3\times 10^{-2}$, and crosses over to $\approx 3.3$ below $\approx 10^{-2}$; finite-dimensional runs in `d = 3, 4, 8` give $\approx 3.3$ at small $\Delta z$ (`~2.8` in `d = 2`). Accordingly, $\alpha \approx 2.62$ is strictly a **pre-asymptotic effective exponent** (steeper than the empirical FIRE $\Delta Z^{-2}$ scaling of `arXiv:2312.13466`), and its agreement across `d = 3..6` at `N <= 512` is **not** evidence for the critical exponent in infinite dimensions.
    - Separate FIRE $\varphi_J$ benchmarks (`224/224` found & converged, `222/224` strictly rigid, `2` `d=5` inertial nudge-unjammed): $\widehat{\varphi}_J(N=256) = 1.6870, 1.7783, 1.9197, 2.0586$ for $d = 3..6$ (matching logistic $\widehat{\varphi}_J^{\mathrm{GD}}$ within `0.0001–0.0072`).
    - Monodisperse $d = 3$ remains amorphous (`0/336` at `N=128`, `0/224` at `N=256`, `0/168` at `N=512` exceed `Q6 = 0.20`).
 
-4. **Finite-Size Crossover (`log N` Dilute Extreme-Value vs Extended Critical Mode) & Dimensional Progression:**
-   - In $d = 3$ (`N = 64..512`), at dilute $\widehat{\varphi} = 0.900$, $\tau_{\mathrm{geo}}$ grows linearly in $\ln N$ (`+0.0474 ± 0.0020`, `R^2 = 0.9965`) with localized slow modes ($\mathrm{IPR} \propto N^{-0.276}$), confirming Nishikawa, Ikeda, & Berthier (2021). Near jamming ($\widehat{\varphi} = 1.46$–$1.635$), $\mathrm{IPR} \propto N^{-\eta}$ crosses cleanly to extended modes ($\eta = 0.897$–$1.012$).
+4. **Finite-Size Crossover (`log N` Dilute Extreme-Value vs Extended Finite-`N` Mode) & Dimensional Progression:**
+   - Nishikawa, Ikeda, & Berthier (2021, `arXiv:2007.09418`, DOI `10.1007/s10955-021-02710-8`) conclude that in **finite dimensions (`d < inf`)**, the relaxation time grows as $\tau \sim \ln N$ at **any finite density below jamming** (via extreme-value statistics over independently relaxing over-connected islands once $L > \xi(\phi)$), **so that no critical exponent characterizes $\tau$ in the thermodynamic limit $N \to \infty$** (only in the mean-field MK model is $\beta \approx 3.3$ free of $\ln N$ divergence).
+   - Consistent with that mechanism, in $d = 3$ (`N = 64..512`) at dilute $\widehat{\varphi} = 0.900$, $\tau_{\mathrm{geo}}$ grows linearly in $\ln N$ (`+0.0474 ± 0.0020`, `R^2 = 0.9965`) with localized slow modes ($\mathrm{IPR} \propto N^{-0.276}$). Over our finite sizes (`N <= 512`) closer to jamming ($\widehat{\varphi} = 1.46$–$1.635$), $\mathrm{IPR} \propto N^{-\eta}$ crosses over to extended modes ($\eta = 0.897$–$1.012$); this finite-size, pre-asymptotic window ($\Delta Z_a/(2d) \ge 0.0727$) is not evidence for the `d -> inf` critical exponent.
    - At fixed $\widehat{\varphi} = 0.900$ (`N = 256`), $r_*/d^2$ increases monotonically: `0.21898 -> 0.26143 -> 0.27385 -> 0.31507` for $d = 3 \to 4 \to 5 \to 6$.
 
 ## Reproducibility
@@ -31,12 +34,12 @@ Self-contained, machine-verified **partial result** for Physics Commons problem 
 PYTHONDONTWRITEBYTECODE=1 sh verify.sh
 ```
 
-Pure Python 3.6+ standard library. Byte-identical across repeated runs and `python3 -O`; matches [`check_output.txt`](check_output.txt) (SHA-256 `832fb2bdbb197dd8f4ddd35d5db1e6ea246fcad24991b05637601f5257c29b42`) with `9/9` tamper tests rejected and `VERDICT: PASS`.
+Pure Python 3.6+ standard library. Byte-identical across repeated runs and `python3 -O`; matches [`check_output.txt`](check_output.txt) (SHA-256 `7c2fcbeddb61605fd79a8e91359d9a0b5bcd006079f8e4c59133cdc90514a399`) with `12/12` tamper tests rejected and `VERDICT: PASS`.
 
 ## Repository Contents
 
 - [`proof.md`](proof.md) — Full technical report, equations, audit tables, exponent fits, literature comparison, and limitations.
-- [`verify.py`](verify.py) / [`verify.sh`](verify.sh) — Pure-stdlib verifier and `9` fail-closed tamper tests.
+- [`verify.py`](verify.py) / [`verify.sh`](verify.sh) — Pure-stdlib verifier and `12` fail-closed tamper tests.
 - [`check_output.txt`](check_output.txt) — Canonical deterministic verifier output.
 - [`summary.json`](summary.json) — Machine-readable summary of all audited metrics, fits, and spectral/FSS diagnostics.
 - [`log.md`](log.md) — Chronological audit, repair, run, and verification log.

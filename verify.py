@@ -29,8 +29,11 @@ Verifies:
      923/959 below MP lower edge, 0/959 negative prestressed Hessian modes),
      and d=3 Steinhardt Q6 crystallinity bounds (0 above 0.20 for N >= 128).
   7. Independent recomputation of all 10 power-law fits (B=2000 bootstrap CIs),
-     finite-size log(N) / IPR scaling, and dimensional progression against summary.json.
-  8. Nine fail-closed in-memory tamper tests verifying every defect is rejected.
+     normalized Delta Z_a/(2d) and Delta Z_all/(2d) windows, sub-window and
+     deg>d peeled two-density sensitivity checks, IVW summaries, verified
+     arXiv:2007.09418 DOI, finite-size log(N) / IPR scaling, and dimensional
+     progression against summary.json.
+  8. Twelve fail-closed in-memory tamper tests verifying every defect is rejected.
 """
 
 import copy
@@ -148,6 +151,27 @@ def boot_powerlaw(groups_pts, n_boot, seed):
         boots.append(fit_once(samp)[0])
     boots.sort()
     return exp0, [boots[int(0.025 * len(boots))], boots[int(0.975 * len(boots)) - 1]], r2_0
+
+
+def chi2_sf(df, x):
+    """Exact upper-tail chi-square probability Q(df/2, x/2) using only math stdlib."""
+    if x <= 0.0:
+        return 1.0
+    z = 0.5 * x
+    if df % 2 == 0:
+        m = df // 2
+        term = 1.0
+        s = term
+        for k in range(1, m):
+            term *= z / k
+            s += term
+        return max(0.0, min(1.0, math.exp(-z) * s))
+    # Odd df: recurse from Q(1/2, z) = erfc(sqrt(z))
+    q = math.erfc(math.sqrt(z))
+    # Q(k + 1/2, z) = Q(k - 1/2, z) + z^(k - 1/2) e^(-z) / Gamma(k + 1/2)
+    for k in range(1, (df + 1) // 2):
+        q += math.exp((k - 0.5) * math.log(z) - z - math.lgamma(k + 0.5))
+    return max(0.0, min(1.0, q))
 
 
 def assert_close(a, b, tol, label):
@@ -326,6 +350,10 @@ def verify_gd_and_fits(gd_objs, summary):
     ovs = []
     ray_errs = []
     slp_errs = []
+    all_dza_lo, all_dza_hi = [], []
+    all_dzall_lo, all_dzall_hi = [], []
+    all_rep_lo, all_rep_hi = [], []
+    all_top4_lo, all_top4_hi = [], []
     for d, n in GD_SPECS:
         obj = gd_objs[(d, n)]
         reps = obj["replicas"]
@@ -388,6 +416,98 @@ def verify_gd_and_fits(gd_objs, summary):
         assert_close(fb["exponent"], b_exp, 1e-9, "beta_phatJ_fire " + key)
         assert_close(fb["ci95"][0], b_ci[0], 1e-9, "beta ci_lo " + key)
         assert_close(fb["ci95"][1], b_ci[1], 1e-9, "beta ci_hi " + key)
+
+        # Normalized Delta Z_a/(2d), Delta Z_all/(2d), sub-window, and nr_n checks
+        pf = summary["powerlaw_fits"][key]
+        dza_means = [sum(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in by_ph[ph]) / len(by_ph[ph]) / (2 * d) for ph in crit_phs]
+        dzall_means = [sum(2 * d - 2 * r["contacts_exact"] / n for r in by_ph[ph]) / len(by_ph[ph]) / (2 * d) for ph in crit_phs]
+        rep_dzan = [(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"])) / (2 * d) for ph in crit_phs for r in by_ph[ph]]
+        top4_phs = crit_phs[-4:]
+        top4_means = [sum(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in by_ph[ph]) / len(by_ph[ph]) / (2 * d) for ph in top4_phs]
+        assert_close(pf["dZa_over_2d_window"][0], min(dza_means), 1e-9, "dZa_over_2d_window lo " + key)
+        assert_close(pf["dZa_over_2d_window"][1], max(dza_means), 1e-9, "dZa_over_2d_window hi " + key)
+        assert_close(pf["dZall_over_2d_window"][0], min(dzall_means), 1e-9, "dZall_over_2d_window lo " + key)
+        assert_close(pf["dZall_over_2d_window"][1], max(dzall_means), 1e-9, "dZall_over_2d_window hi " + key)
+        assert_close(pf["dZa_over_2d_replica_range"][0], min(rep_dzan), 1e-9, "dZa_rep_range lo " + key)
+        assert_close(pf["dZa_over_2d_replica_range"][1], max(rep_dzan), 1e-9, "dZa_rep_range hi " + key)
+        assert_close(pf["dZa_top4_over_2d_window"][0], min(top4_means), 1e-9, "dZa_top4_win lo " + key)
+        assert_close(pf["dZa_top4_over_2d_window"][1], max(top4_means), 1e-9, "dZa_top4_win hi " + key)
+        all_dza_lo.append(min(dza_means)); all_dza_hi.append(max(dza_means))
+        all_dzall_lo.append(min(dzall_means)); all_dzall_hi.append(max(dzall_means))
+        all_rep_lo.append(min(rep_dzan)); all_rep_hi.append(max(rep_dzan))
+        all_top4_lo.append(min(top4_means)); all_top4_hi.append(max(top4_means))
+
+        sub_pts = [(math.log(sum(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in by_ph[ph]) / len(by_ph[ph])),
+                    sum(math.log(r["tau_E_ray"]) for r in by_ph[ph]) / len(by_ph[ph]))
+                   for ph, zn in zip(crit_phs, dza_means) if zn < 0.20]
+        sup_pts = [(math.log(sum(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in by_ph[ph]) / len(by_ph[ph])),
+                    sum(math.log(r["tau_E_ray"]) for r in by_ph[ph]) / len(by_ph[ph]))
+                   for ph, zn in zip(crit_phs, dza_means) if zn >= 0.20]
+        if len(sub_pts) >= 2:
+            assert_close(pf["alpha_dZa_lt_020"]["exponent"], -ols([p[0] for p in sub_pts], [p[1] for p in sub_pts])["slope"], 1e-9, "alpha_lt_020 " + key)
+        elif pf["alpha_dZa_lt_020"] is not None:
+            raise ValueError("unexpected alpha_dZa_lt_020 " + key)
+        if len(sup_pts) >= 2:
+            assert_close(pf["alpha_dZa_ge_020"]["exponent"], -ols([p[0] for p in sup_pts], [p[1] for p in sup_pts])["slope"], 1e-9, "alpha_ge_020 " + key)
+        elif pf["alpha_dZa_ge_020"] is not None:
+            raise ValueError("unexpected alpha_dZa_ge_020 " + key)
+
+        nr_phs = [ph for ph in crit_phs if all(r["nr_n"] > 0 for r in by_ph[ph])]
+        if len(nr_phs) >= 2:
+            pts_nr, pts_a, znr_norm = [], [], []
+            for ph in nr_phs:
+                rs = by_ph[ph]
+                tl = sum(math.log(r["tau_E_ray"]) for r in rs) / len(rs)
+                znr = sum(2 * d - 2 * r["nr_contacts"] / r["nr_n"] for r in rs) / len(rs)
+                za = sum(2 * d - 2 * r["contacts_exact"] / max(1, r["active_n"]) for r in rs) / len(rs)
+                pts_nr.append((math.log(znr), tl))
+                pts_a.append((math.log(za), tl))
+                znr_norm.append(znr / (2 * d))
+            nc = pf["dZnr_two_point_check"]
+            if nc is None or nc["phats"] != nr_phs:
+                raise ValueError("dZnr_two_point_check phats mismatch " + key)
+            assert_close(nc["dZnr_over_2d_window"][0], min(znr_norm), 1e-9, "dZnr win lo " + key)
+            assert_close(nc["dZnr_over_2d_window"][1], max(znr_norm), 1e-9, "dZnr win hi " + key)
+            assert_close(nc["alpha_dZnr"], -ols([p[0] for p in pts_nr], [p[1] for p in pts_nr])["slope"], 1e-9, "alpha_dZnr " + key)
+            assert_close(nc["alpha_dZa_same_phats"], -ols([p[0] for p in pts_a], [p[1] for p in pts_a])["slope"], 1e-9, "alpha_dZa_same_phats " + key)
+        elif pf["dZnr_two_point_check"] is not None:
+            raise ValueError("unexpected dZnr_two_point_check " + key)
+
+    # Verify pre-asymptotic revision audit block (windows, DOI, IVW summaries)
+    pa = summary["preasymptotic_revision_audit"]
+    if pa.get("arXiv_2007_09418_doi") != "10.1007/s10955-021-02710-8":
+        raise ValueError("arXiv:2007.09418 DOI mismatch: {0}".format(pa.get("arXiv_2007_09418_doi")))
+    assert_close(pa["overall_dZa_over_2d_window"][0], min(all_dza_lo), 1e-9, "overall_dZa_win lo")
+    assert_close(pa["overall_dZa_over_2d_window"][1], max(all_dza_hi), 1e-9, "overall_dZa_win hi")
+    assert_close(pa["overall_dZall_over_2d_window"][0], min(all_dzall_lo), 1e-9, "overall_dZall_win lo")
+    assert_close(pa["overall_dZall_over_2d_window"][1], max(all_dzall_hi), 1e-9, "overall_dZall_win hi")
+    assert_close(pa["overall_dZa_over_2d_replica_range"][0], min(all_rep_lo), 1e-9, "overall_dZa_rep lo")
+    assert_close(pa["overall_dZa_over_2d_replica_range"][1], max(all_rep_hi), 1e-9, "overall_dZa_rep hi")
+    assert_close(pa["overall_dZa_top4_over_2d_window"][0], min(all_top4_lo), 1e-9, "overall_dZa_top4 lo")
+    assert_close(pa["overall_dZa_top4_over_2d_window"][1], max(all_top4_hi), 1e-9, "overall_dZa_top4 hi")
+    if pa["overall_dZa_over_2d_window"][0] <= 0.04:
+        raise ValueError("unexpected density mean inside asymptotic crossover <= 0.04")
+    all_keys = ["d{0}_N{1}".format(d, n) for d, n in GD_SPECS]
+    max_keys = ["d3_N512", "d4_N256", "d5_N256", "d6_N256"]
+    for field in ("alpha_dZa_crit", "alpha_dZa_top4", "alpha_dZall_crit", "alpha_dZa_all"):
+        for subset_name, keys in (("all10", all_keys), ("largestN_per_d", max_keys)):
+            ws, vals = [], []
+            for kk in keys:
+                ff = summary["powerlaw_fits"][kk][field]
+                ws.append(1.0 / (ff["se_boot"] ** 2))
+                vals.append(ff["exponent"])
+            mu = sum(w * v for w, v in zip(ws, vals)) / sum(ws)
+            se_mu = 1.0 / math.sqrt(sum(ws))
+            q_val = sum(w * (v - mu) ** 2 for w, v in zip(ws, vals))
+            df = len(keys) - 1
+            p_val = chi2_sf(df, q_val)
+            got = pa["ivw_summaries"][field][subset_name]
+            assert_close(got["alpha"], mu, 1e-9, "ivw alpha {0} {1}".format(field, subset_name))
+            assert_close(got["se"], se_mu, 1e-9, "ivw se {0} {1}".format(field, subset_name))
+            assert_close(got["Q"], q_val, 1e-9, "ivw Q {0} {1}".format(field, subset_name))
+            if got["df"] != df:
+                raise ValueError("ivw df mismatch {0} {1}".format(field, subset_name))
+            assert_close(got["p"], p_val, 1e-9, "ivw p {0} {1}".format(field, subset_name))
 
     if tot != 2166 or n_jac != 959 or n_below != 923 or n_neg_h != 0 or n_slp != 1175:
         raise ValueError("spectral counts mismatch: tot={0} jac={1} below={2} negH={3} slp={4}".format(
@@ -486,6 +606,24 @@ def run_tamper_tests(manifest, shards, to_obj, aud_obj, fire_obj, gd_objs, summa
         verify_gd_and_fits(gd_objs, s)
     rejected.append(expect_reject("summary_alpha_dZa_crit_tamper", t9_summary_alpha))
 
+    def t10_dZa_window():
+        s = copy.deepcopy(summary)
+        s["powerlaw_fits"]["d3_N512"]["dZa_over_2d_window"][0] -= 0.01
+        verify_gd_and_fits(gd_objs, s)
+    rejected.append(expect_reject("dZa_over_2d_window_tamper", t10_dZa_window))
+
+    def t11_ivw_alpha():
+        s = copy.deepcopy(summary)
+        s["preasymptotic_revision_audit"]["ivw_summaries"]["alpha_dZa_crit"]["all10"]["alpha"] += 0.01
+        verify_gd_and_fits(gd_objs, s)
+    rejected.append(expect_reject("ivw_alpha_tamper", t11_ivw_alpha))
+
+    def t12_bad_doi():
+        s = copy.deepcopy(summary)
+        s["preasymptotic_revision_audit"]["arXiv_2007_09418_doi"] = "10.1007/s10955-021-02712-9"
+        verify_gd_and_fits(gd_objs, s)
+    rejected.append(expect_reject("arXiv_2007_09418_bad_doi", t12_bad_doi))
+
     return rejected
 
 
@@ -530,14 +668,35 @@ def main():
         summary["spectral_audit"]["slp_ray_median_err"],
         n_below,
         n_neg_h))
-    print("alpha_dZa_crit (B=2000 bootstrap):")
+    print("alpha_dZa_crit (pre-asymptotic effective exponent, B=2000 bootstrap; deg>=1, no <d rattler removal):")
     for d, n in GD_SPECS:
         k = "d{0}_N{1}".format(d, n)
-        f = summary["powerlaw_fits"][k]["alpha_dZa_crit"]
-        b = summary["powerlaw_fits"][k]["beta_phatJ_fire"]
-        print("  {0:7s}: alpha={1:.4f} [{2:.4f}, {3:.4f}] R2={4:.4f} | beta_fire={5:.4f} [{6:.4f}, {7:.4f}] R2={8:.4f}".format(
-            k, f["exponent"], f["ci95"][0], f["ci95"][1], f["r2"],
+        pf = summary["powerlaw_fits"][k]
+        f = pf["alpha_dZa_crit"]
+        b = pf["beta_phatJ_fire"]
+        w = pf["dZa_over_2d_window"]
+        print("  {0:7s}: alpha={1:.4f} [{2:.4f}, {3:.4f}] R2={4:.4f} dZa/(2d)=[{5:.4f},{6:.4f}] | beta_fire={7:.4f} [{8:.4f}, {9:.4f}] R2={10:.4f}".format(
+            k, f["exponent"], f["ci95"][0], f["ci95"][1], f["r2"], w[0], w[1],
             b["exponent"], b["ci95"][0], b["ci95"][1], b["r2"]))
+    pa = summary["preasymptotic_revision_audit"]
+    ic = pa["ivw_summaries"]["alpha_dZa_crit"]
+    it = pa["ivw_summaries"]["alpha_dZa_top4"]
+    ia = pa["ivw_summaries"]["alpha_dZa_all"]
+    print("preasymptotic_window: dZa/(2d)=[{0:.4f}, {1:.4f}] (dZall/(2d)=[{2:.4f}, {3:.4f}], all > 0.04); arXiv:2007.09418 DOI={4}".format(
+        pa["overall_dZa_over_2d_window"][0], pa["overall_dZa_over_2d_window"][1],
+        pa["overall_dZall_over_2d_window"][0], pa["overall_dZall_over_2d_window"][1],
+        pa["arXiv_2007_09418_doi"]))
+    print("ivw_alpha: crit_all10={0:.4f}+/-{1:.4f} (Q={2:.2f}, df={3}, p={4:.3f}); crit_maxN={5:.4f}+/-{6:.4f} (Q={7:.2f}, df={8}, p={9:.3f}); top4_all10={10:.4f}+/-{11:.4f}; all_all10={12:.4f}+/-{13:.4f} (Q={14:.2f}, p={15:.4f})".format(
+        ic["all10"]["alpha"], ic["all10"]["se"], ic["all10"]["Q"], ic["all10"]["df"], ic["all10"]["p"],
+        ic["largestN_per_d"]["alpha"], ic["largestN_per_d"]["se"], ic["largestN_per_d"]["Q"], ic["largestN_per_d"]["df"], ic["largestN_per_d"]["p"],
+        it["all10"]["alpha"], it["all10"]["se"],
+        ia["all10"]["alpha"], ia["all10"]["se"], ia["all10"]["Q"], ia["all10"]["p"]))
+    nr_parts = []
+    for k in ("d3_N512", "d4_N256", "d5_N256", "d6_N256"):
+        nc = summary["powerlaw_fits"][k]["dZnr_two_point_check"]
+        nr_parts.append("{0}:nr={1:.3f}/a={2:.3f}[{3:.4f},{4:.4f}]".format(
+            k, nc["alpha_dZnr"], nc["alpha_dZa_same_phats"], nc["dZnr_over_2d_window"][0], nc["dZnr_over_2d_window"][1]))
+    print("nr_peeled_2pt_check (deg>d): " + ", ".join(nr_parts))
     print("crystallinity_d3: N64 Q6_max={0:.4f} (n>0.20: {1}), N128 Q6_max={2:.4f} (n>0.20: {3}), N256 Q6_max={4:.4f} (n>0.20: {5}), N512 Q6_max={6:.4f} (n>0.20: {7})".format(
         summary["crystallinity_d3"]["d3_N64"]["Q6_max"], summary["crystallinity_d3"]["d3_N64"]["n_Q6_gt_020"],
         summary["crystallinity_d3"]["d3_N128"]["Q6_max"], summary["crystallinity_d3"]["d3_N128"]["n_Q6_gt_020"],
