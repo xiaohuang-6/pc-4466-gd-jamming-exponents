@@ -1,0 +1,45 @@
+{
+  "problem": "PC-4466",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 6278,
+      "sha256": "08b5b970f8c2e90f33a548513c9249a78aded555630e167fc6c76a1fde6b9990"
+    },
+    {
+      "file": "check_output.txt",
+      "bytes": 2497,
+      "sha256": "832fb2bdbb197dd8f4ddd35d5db1e6ea246fcad24991b05637601f5257c29b42"
+    },
+    {
+      "file": "log.md",
+      "bytes": 3838,
+      "sha256": "9cdcfd7496017f2e2cb086af76d0c52f961e17f97e9432fe6d5769b56bce018a"
+    },
+    {
+      "file": "proof.md",
+      "bytes": 30466,
+      "sha256": "943f3f65b5205e5019b2c4f44ef96a0260976175357eb2991ef8ba0995b59e4e"
+    },
+    {
+      "file": "summary.json",
+      "bytes": 123221,
+      "sha256": "1233028d78c26c4cc0de9d5f4232421fb7420668d2d31833110e994be4af0a12"
+    },
+    {
+      "file": "verify.py",
+      "bytes": 27391,
+      "sha256": "adbdcb477193d644e039bb86934d26bcbf48c4b1d5ff6d695052d40e0d8446f5"
+    },
+    {
+      "file": "verify.sh",
+      "bytes": 67,
+      "sha256": "456b9dad68d0f7122da3eebc2d35e237f81859a890bdb1292f76170adadbca87"
+    },
+    {
+      "file": "data/manifest.json",
+      "bytes": 5726,
+      "sha256": "9964affa5da661c9bf8c3eac2faae5814f949c40239b43c8c005d11bc1554a24"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+PC-4466 VERIFICATION REPORT
+manifest: 20 files, gz_bytes=8359277, raw_bytes=22817457, fam11_solve_sha256=e3d31828b8fff9238f5150febd5f29c07e785266803416ffdc8cb4bb9fab2346
+archived_audit: 512 replicas, nonconv=37/512 (d3=10, d4=17, d5=10, d6=0), nonmono=0, e_zero=0
+timeouts_repaired: 37 items, diff_contacts=37/37, diff_state=14/37, eu_disp_gt_0.06=37/37, eu_disp_gt_0.10=26/37
+audit_subset: 21 cases x 8 integrators, euler_dt_div1 diff_c=20/21 max_r_err=1.13588, dopri5_rk4 diff_st=0/21 med_r_err=0.00000 max_r_err=0.03551
+fire_phij: 224/224 found & converged, 222/224 strictly rigid (delta_Nc >= 0), 2 d=5 inertial nudge-unjammed (e < 1e-20)
+gd_production: 2166 replicas across 10 (d, N) sets (d=3..6, N=64..512)
+spectral_audit: n_jacobi=959, ov_median=0.9999999942, ray_match_med_err=1.067e-08, slp_checked=1175, slp_ray_med_err=0.000506, below_MP=923/959, neg_H=0/959
+alpha_dZa_crit (B=2000 bootstrap):
+  d3_N64 : alpha=2.7021 [2.5353, 2.8576] R2=0.9889 | beta_fire=1.8104 [1.6681, 1.9605] R2=0.9984
+  d3_N128: alpha=2.6568 [2.5579, 2.7481] R2=0.9945 | beta_fire=1.7798 [1.6782, 1.8875] R2=0.9957
+  d3_N256: alpha=2.5651 [2.4740, 2.6494] R2=0.9990 | beta_fire=1.8627 [1.7733, 1.9506] R2=0.9962
+  d3_N512: alpha=2.5859 [2.5120, 2.6564] R2=0.9985 | beta_fire=2.0504 [1.9824, 2.1226] R2=0.9943
+  d4_N64 : alpha=2.6551 [2.4603, 2.8574] R2=0.9966 | beta_fire=1.6553 [1.4944, 1.8135] R2=0.9928
+  d4_N128: alpha=2.6309 [2.4632, 2.7867] R2=0.9988 | beta_fire=2.0253 [1.7985, 2.2495] R2=0.9871
+  d4_N256: alpha=2.6234 [2.5243, 2.7047] R2=1.0000 | beta_fire=2.0970 [1.9483, 2.2382] R2=0.9999
+  d5_N128: alpha=2.6853 [2.4298, 2.9009] R2=0.9988 | beta_fire=2.1361 [1.8676, 2.4254] R2=0.9988
+  d5_N256: alpha=2.6578 [2.5681, 2.7451] R2=0.9992 | beta_fire=2.4541 [2.2824, 2.6348] R2=0.9929
+  d6_N256: alpha=2.5977 [2.4793, 2.7145] R2=0.9971 | beta_fire=2.2843 [2.1054, 2.4605] R2=0.9997
+crystallinity_d3: N64 Q6_max=0.3272 (n>0.20: 8), N128 Q6_max=0.1479 (n>0.20: 0), N256 Q6_max=0.0892 (n>0.20: 0), N512 Q6_max=0.0651 (n>0.20: 0)
+fss_d3: phat=0.900 logN_slope=+0.0474 R2=0.9965 eta=0.276; phat=1.560 eta=0.917 R2=0.9993; phat=1.615 eta=1.012
+dim_prog_phat090_N256: d=3:r/d2=0.21898, d=4:r/d2=0.26143, d=5:r/d2=0.27385, d=6:r/d2=0.31507
+tamper_tests: 9/9 rejected (manifest_gz_bitflip, manifest_raw_sha_mismatch, gd_nan_grad_rms, gd_tau_E_ray_mismatch, gd_lam_mp_minus_mismatch, archived_nonconv_count_tamper, timeout_contact_diff_tamper, fire_negative_delta_Nc, summary_alpha_dZa_crit_tamper)
+VERDICT: PASS
